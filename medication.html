@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<!-- Garland Medication Reminder — v1.3.2 — single file, no external requests, works offline -->
+<!-- Not a medical service. Not medical advice. Sample data only — replace with the person's real tablets and times, with their doctor or pharmacist's advice. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication Reminder — Time for your tablets</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size:18px;
+    line-height: 1.5;
+    color: #1A202C;
+    background: #F0F7F4;
+    margin: 0;
+    padding: 0;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+  h1 { font-size:26px; margin: 8px 0 4px 0; }
+  h2 { font-size:22px; margin: 28px 0 8px 0; color: #0F766E; }
+  p { margin: 8px 0; }
+  .hero {
+    background: linear-gradient(135deg, #0F766E 0%, #0D9488 55%, #14B8A6 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 6px 20px rgba(15, 118, 110, 0.35);
+  }
+  .hero p { font-size:18px; opacity: 0.95; }
+  .hero .hero-badge {
+    display: inline-block;
+    background: #F59E0B;
+    color: #111111;
+    font-weight: bold;
+    font-size:18px;
+    border-radius: 999px;
+    padding: 6px 16px;
+    margin-bottom: 8px;
+  }
+  .message {
+    background: #ffffff;
+    border: 4px solid #0F766E;
+    border-radius: 20px;
+    padding: 22px;
+    min-height: 110px;
+    font-size:22px;
+    margin-top: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .progress-box {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .progress-track {
+    background: #E2E8F0;
+    border-radius: 999px;
+    height: 28px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #0F766E, #14B8A6);
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size:18px;
+    font-weight: bold;
+    color: #111111;
+    background: #F59E0B;
+    border: 3px solid #111111;
+    border-radius: 16px;
+    padding: 18px 20px;
+    min-width: 140px;
+    min-height: 80px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  }
+  button:hover, button:focus { background: #FBBF24; outline: 4px solid #0F766E; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button.teal { background: #0F766E; color: #ffffff; }
+  button.teal:hover, button.teal:focus { background: #0D9488; }
+  button.white { background: #ffffff; }
+  button.white:hover, button.white:focus { background: #F1F5F9; }
+  button.red { background: #FEE2E2; }
+  button.red:hover, button.red:focus { background: #FECACA; }
+  .pic {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 150px;
+  }
+  .pic .symbol { font-size:48px; line-height: 1; }
+  .pic .word { font-size:20px; }
+  .card {
+    background: #ffffff;
+    border: 3px solid #CBD5E1;
+    border-radius: 20px;
+    padding: 18px 20px;
+    margin-top: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .card .symbol { font-size:40px; }
+  .card h3 { font-size:22px; margin: 4px 0; }
+  .card.next { border-color: #F59E0B; background: #FFFBEB; }
+  .card.done { background: #D1FAE5; border-color: #0F766E; }
+  .tag {
+    display: inline-block;
+    background: #F59E0B;
+    color: #111111;
+    font-size:18px;
+    font-weight: bold;
+    border-radius: 999px;
+    padding: 4px 14px;
+  }
+  .tag.done-tag { background: #0F766E; color: #ffffff; }
+  .note {
+    font-size:18px;
+    background: #ffffff;
+    border: 2px solid #1A202C;
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 28px;
+  }
+  .checkin {
+    font-size:18px;
+    background: #ECFDF5;
+    border: 2px solid #0F766E;
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .hidden { display: none; }
+
+  /* --- v1.3.2 app shell: separate pages, polished theme --- */
+  body { font-size: 18px; padding-bottom: 84px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 20px; }
+  button { font-size: 18px; }
+  .app-header { max-width: 960px; margin: 0 auto; padding: 14px 16px 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app-header .brand { font-weight: 800; font-size: 18px; letter-spacing: 1px; color: #0f766e; }
+  .app-header .app-name { font-weight: 700; font-size: 18px; }
+  .version-badge { display: inline-block; background: #14365d; color: #fff; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; }
+  .app-page { display: none; }
+  .app-page.active { display: block; }
+  .app-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 960px; background: #14365d; display: flex; gap: 4px; padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); z-index: 50; box-shadow: 0 -4px 16px rgba(0,0,0,.25); border-radius: 16px 16px 0 0; }
+  .app-nav button { flex: 1; background: transparent; border: 2px solid transparent; color: #cfe3e3; font-size: 15px; font-weight: 700; padding: 12px 4px; min-height: 56px; border-radius: 12px; margin: 0; box-shadow: none; }
+  .app-nav button.active { background: #f5b301; color: #14365d; border-color: #f5b301; }
+  .back-btn { background: #fff !important; color: #14365d !important; border: 2px solid #14365d !important; font-size: 18px; padding: 12px 18px; min-height: 56px; margin: 12px 0; }
+  .hint-box { background: #e8f4fd; border: 2px solid #0f766e; border-radius: 14px; padding: 12px 14px; font-size: 17px; margin: 12px 0; }
+  .why-card { background: linear-gradient(135deg, #14365d, #0f766e); color: #fff; border-radius: 18px; padding: 18px; margin: 16px 0; box-shadow: 0 4px 14px rgba(20,54,93,.25); }
+  .why-card h3 { color: #ffcd00; margin-top: 0; }
+  .why-card p, .why-card li { color: #fff; font-size: 17px; }
+  .why-card ul { margin: 8px 0; padding-left: 22px; }
+  #app-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; background: #14365d; color: #fff; font-size: 17px; font-weight: 700; border-radius: 999px; padding: 10px 18px; display: none; z-index: 60; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .card, .note, .message, .progress-box, .budget-box, .add-box, #quiz, #breatheBox { border-radius: 18px; box-shadow: 0 4px 14px rgba(20,54,93,.12); }
+</style>
+</head>
+<body>
+<div class="app-header"><span class="brand">GARLAND</span><span class="app-name">Medication Reminder</span><span class="version-badge">v1.3.2</span></div>
+<div class="wrap"><div class="app-page active" id="page-home">
+
+<div class="hero">
+  <span class="hero-badge">Your tablets, on time</span>
+  <h1>Hello, Alex. 💊 Time for your tablets.</h1>
+  <p>Alex's tablets for today are listed below. Tap a tablet when it is taken.</p>
+</div>
+
+<div class="row">
+  <button class="teal voice-toggle-btn" id="speak-toggle" onclick="toggleVoice()">🔊 Voice: ON</button>
+  <button class="white" onclick="hearIt()">🔊 Hear it again</button>
+  <button onclick="showToday()">📋 Show my tablets today</button>
+</div>
+<p id="voice-note">Voice is on. I will read my words out loud, if your device can do it.</p>
+
+<div class="message" id="reply" aria-live="polite">Hello, Alex. It is time for your tablets. Tap a picture below.</div>
+
+<div class="progress-box">
+  <strong id="progress-text">0 of 4 tablets taken today.</strong>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <p id="next-text">Next tablet: Morning tablet at 8:00 am.</p>
+</div>
+
+<div class="why-card"><h3>Why Garland?</h3><ul><li>Works offline — no internet needed.</li><li>One-off price — no subscription, no account.</li><li>Simple and clear — big buttons, plain words.</li><li>Instant — no waiting, no delays.</li><li>Made to help people.</li></ul><p>Honest note: this app does not beat big platforms on catalogue, scale, live network, or raw capability. It wins on being simple, cheap, offline, and easy to use.</p></div></div>
+<div class="app-page" id="page-tablets"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Tablets page. Tap a button below — every button works straight away.</p><h2>Your tablets today</h2>
+<p>Tap a tablet when you have taken it. The tick shows you took it. Tap again to undo. This does not tell a real doctor or carer.</p>
+<div id="meds"></div>
+
+</div>
+<div class="app-page" id="page-pictures"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Pictures page. Tap a button below — every button works straight away.</p><h2>Tap a picture — no reading needed</h2>
+<p>Tap a picture. I will say the word out loud.</p>
+<div class="message" id="pic-reply" aria-live="polite">Tap a picture below.</div>
+<div class="row">
+  <button class="pic" onclick="say('Time for your tablets. Take one tablet with a glass of water. Then tap the tablet to tick it off. If you are not sure, ask your carer or your doctor. This app does not give medical advice.')"><span class="symbol">💊</span><span class="word">Tablets</span></button>
+  <button class="pic" onclick="say('Time for a drink of water. Water helps your tablets go down. Drink a full glass, nice and slow.')"><span class="symbol">🥤</span><span class="word">Water</span></button>
+  <button class="pic" onclick="say('Good morning, Alex. It is time for your morning tablets. Take them with breakfast and water.')"><span class="symbol">☀️</span><span class="word">Morning</span></button>
+  <button class="pic" onclick="say('It is lunch time. Time for your lunch tablets. Take them with food and water.')"><span class="symbol">🍽️</span><span class="word">Lunch</span></button>
+  <button class="pic" onclick="say('Good evening, Alex. It is time for your evening tablets. Take them with dinner and water.')"><span class="symbol">🌙</span><span class="word">Evening</span></button>
+  <button class="pic" onclick="say('Time for bed. Take your bedtime tablet if your doctor said to. Then brush your teeth and sleep well. Good night, Alex.')"><span class="symbol">🛏️</span><span class="word">Bed time</span></button>
+  <button class="pic" onclick="say('I feel sick. Tell a real person you trust, or your carer, or your doctor. This app cannot help you get better. A real person must help.')"><span class="symbol">🤒</span><span class="word">I feel sick</span></button>
+  <button class="pic" onclick="say('I need help, please. Can a kind person come and help me? Thank you.')"><span class="symbol">🆘</span><span class="word">Help</span></button>
+</div>
+
+</div>
+<div class="app-page" id="page-carer"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Carer page. Tap a button below — every button works straight away.</p><h2>Carer check-in</h2>
+<p>For the carer or support person. This button only shows a message on this screen. It does not send a message, call anyone, or save anything.</p>
+<div class="row">
+  <button class="teal" onclick="carerCheckIn()">✅ Carer check-in — Alex is OK</button>
+  <button class="red" onclick="carerConcern()">⚠️ I am worried about Alex</button>
+</div>
+<div class="message" id="carer-reply" aria-live="polite">Tap a button below.</div>
+<div class="checkin" id="checkin-note">No check-in yet today.</div>
+
+<div class="note">
+  <strong>Good to know.</strong> Your ticks stay on this device — nothing is sent anywhere. If Alex feels sick, scared, or unsafe, tell a real person you trust, or call for help in your country. Always follow what a real doctor or pharmacist says.
+</div>
+
+</div>
+<div class="app-page" id="page-settings"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: use the bar at the bottom to move between pages. Tap &larr; Back to Home on any page to come back here.</p><h2>Settings</h2>
+<div class="card"><h3>Display &amp; voice</h3>
+<p><button type="button" class="text-size-btn" onclick="toggleTextSize()">Bigger text</button>
+<button type="button" class="voice-toggle-btn" onclick="toggleVoice()">🔊 Voice: ON</button></p>
+<p><button type="button" class="white" onclick="resetMeds()">Reset — untick all tablets</button></p></div>
+
+<div class="card"><h3>Offline mode</h3>
+<p>Offline mode is on — this app works without internet. Nothing is sent anywhere.</p></div>
+<div class="card"><h3>Privacy</h3>
+<p>No account, no login. What you enter stays on this device. Nothing is collected, stored online, or shared.</p></div>
+</div>
+<div class="app-page" id="page-help"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><h2>Help</h2><p class="hint-box">Tip: use the bar at the bottom to move between pages. Tap ← Back to Home on any page to come back here.</p><div class="card"><h3>How to use this app</h3><ul><li>Tap a tablet card when it is taken — it ticks off.</li><li>Tap a picture to hear a simple message out loud.</li><li>Use the Voice button to turn voice on or off.</li><li>A carer can tap Carer check-in — it only shows on this screen.</li></ul><h3>Need help?</h3><p><strong>Help resources — Australia:</strong> Emergency <strong>000</strong> — if you are in danger, call 000 now. Lifeline <strong>13 11 14</strong> — 24 hours. Beyond Blue <strong>1300 22 4636</strong> — 24 hours. Tell a trusted person near you. This app does not call anyone — you, or a person near you, must make the call.</p><p>This app works offline, saves nothing, and sends nothing anywhere.</p></div></div></div>
+<script>
+var voiceOn = true;
+
+// Demo data only. Made-up person, made-up medicines. No real medical data.
+var demoMeds = [
+  { id: "med1", name: "Morning tablet", symbol: "☀️", time: "8:00 am", note: "One tablet, with breakfast and water.", taken: false },
+  { id: "med2", name: "Lunch tablet", symbol: "🍽️", time: "12:30 pm", note: "One tablet, with lunch and water.", taken: false },
+  { id: "med3", name: "Evening tablet", symbol: "🌙", time: "6:00 pm", note: "One tablet, with dinner and water.", taken: false },
+  { id: "med4", name: "Bedtime tablet", symbol: "🛏️", time: "9:00 pm", note: "One tablet, with water, before bed.", taken: false }
+];
+
+function speak(text) {
+  if (!voiceOn) { return; }
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voice-note").textContent = "Voice is not on this device. You can still read the words on the screen.";
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85;
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    document.getElementById("voice-note").textContent = "Voice did not work on this device. You can still read the words on the screen.";
+  }
+}
+
+function say(text) {
+  var boxes = document.querySelectorAll(".message");
+  for (var i = 0; i < boxes.length; i++) { boxes[i].textContent = text; }
+  speak(text);
+}
+
+function hearIt() {
+  speak(document.getElementById("reply").textContent);
+}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  var label = voiceOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+  var b = document.getElementById("speak-toggle");
+  b.textContent = label;
+  var btns = document.querySelectorAll(".voice-toggle-btn");
+  for (var i = 0; i < btns.length; i++) { btns[i].textContent = label; }
+  if (!voiceOn) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  document.getElementById("voice-note").textContent = voiceOn
+    ? "Voice is on. I will read my words out loud, if your device can do it."
+    : "Voice is off. You can read the words on the screen.";
+}
+
+function updateProgress() {
+  var takenCount = demoMeds.filter(function (m) { return m.taken; }).length;
+  var total = demoMeds.length;
+  document.getElementById("progress-text").textContent = takenCount + " of " + total + " tablets taken today.";
+  document.getElementById("progress-fill").style.width = (takenCount / total * 100) + "%";
+  var next = null;
+  for (var i = 0; i < demoMeds.length; i++) {
+    if (!demoMeds[i].taken) { next = demoMeds[i]; break; }
+  }
+  document.getElementById("next-text").textContent = next
+    ? "Next tablet: " + next.name + " at " + next.time + "."
+    : "All tablets taken today. Well done, Alex! 🎉";
+}
+
+function renderMeds() {
+  var box = document.getElementById("meds");
+  box.innerHTML = "";
+  var firstUntakenSeen = false;
+  demoMeds.forEach(function (m) {
+    var isNext = false;
+    if (!m.taken && !firstUntakenSeen) { isNext = true; firstUntakenSeen = true; }
+    var card = document.createElement("div");
+    card.className = "card" + (m.taken ? " done" : "") + (isNext ? " next" : "");
+    var tag = m.taken
+      ? '<span class="tag done-tag">✅ Taken</span>'
+      : (isNext ? '<span class="tag">⏰ Next up</span>' : '<span class="tag">Not taken yet</span>');
+    card.innerHTML = '<span class="symbol">' + m.symbol + '</span>' +
+      '<h3>' + m.name + ' — ' + m.time + '</h3>' +
+      '<p>' + m.note + '</p><p>' + tag + '</p>';
+    var btn = document.createElement("button");
+    btn.className = m.taken ? "white" : "teal";
+    btn.textContent = m.taken ? "↩️ Undo — not taken" : "✅ I took it";
+    btn.onclick = function () { toggleMed(m.id); };
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+  updateProgress();
+}
+
+function toggleMed(id) {
+  demoMeds.forEach(function (m) {
+    if (m.id === id) { m.taken = !m.taken; }
+  });
+  function resetMeds() {
+  demoMeds.forEach(function (m) { m.taken = false; });
+  renderMeds();
+  document.getElementById("checkin-note").textContent = "No check-in yet today.";
+  say("All done. Your tablets are back to the start of the day.");
+  showAppPage("home");
+}
+
+renderMeds();
+  var takenCount = demoMeds.filter(function (m) { return m.taken; }).length;
+  if (takenCount === demoMeds.length) {
+    say("All done! You took all " + demoMeds.length + " tablets today. Well done, Alex!");
+  } else {
+    say("You have taken " + takenCount + " of " + demoMeds.length + " tablets today. Well done, Alex. If you are not sure about a tablet, ask your carer or your doctor.");
+  }
+}
+
+function showToday() {
+  var list = demoMeds.map(function (m) {
+    return m.name + " at " + m.time + (m.taken ? ", taken" : ", not taken yet");
+  }).join(". ");
+  say("Hello, Alex. Here are your tablets today. " + list + ". Take them with water. If you are not sure, ask your carer or your doctor.");
+}
+
+function carerCheckIn() {
+  var now = new Date();
+  var timeText = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  document.getElementById("checkin-note").textContent = "✅ Carer checked in at " + timeText + ". Alex is OK. This is only shown on this screen — it was not sent anywhere.";
+  say("Thank you. Carer check-in done. Alex is OK. This was not sent to anyone. It only shows on this screen.");
+}
+
+function carerConcern() {
+  document.getElementById("checkin-note").textContent = "⚠️ Carer is worried about Alex. Please talk to Alex, and call Alex's doctor or pharmacist if needed. This app did not send an alert to anyone.";
+  say("You are worried about Alex. Please talk to Alex now. If Alex feels sick or unsafe, call Alex's doctor or pharmacist, or call for help in your country. This app cannot send an alert.");
+}
+
+renderMeds();
+
+if (!("speechSynthesis" in window)) {
+  document.getElementById("voice-note").textContent = "Voice is not on this device. You can still read the words on the screen, and tap the pictures.";
+}
+</script>
+<nav class="app-nav" aria-label="App pages"><button type="button" data-page="home" class="active" onclick="showAppPage('home')">🏠 Home</button><button type="button" data-page="tablets" class="" onclick="showAppPage('tablets')">💊 Tablets</button><button type="button" data-page="pictures" class="" onclick="showAppPage('pictures')">🖼️ Pictures</button><button type="button" data-page="carer" class="" onclick="showAppPage('carer')">🤝 Carer</button><button type="button" data-page="settings" class="" onclick="showAppPage('settings')">⚙️ Settings</button><button type="button" data-page="help" class="" onclick="showAppPage('help')">❓ Help</button></nav><div id="app-toast" role="status"></div>
+<script>
+/* v1.3.2 app shell: separate pages */
+(function(){
+  var toastTimer = null;
+  window.showAppPage = function(name){
+    var pages = document.querySelectorAll(".app-page");
+    for (var i=0;i<pages.length;i++){ pages[i].classList.remove("active"); }
+    var el = document.getElementById("page-" + name);
+    if (el) { el.classList.add("active"); }
+    var btns = document.querySelectorAll(".app-nav button");
+    for (var j=0;j<btns.length;j++){
+      btns[j].classList.toggle("active", btns[j].getAttribute("data-page") === name);
+    }
+    var toast = document.getElementById("app-toast");
+    if (toast){
+      var label = name.charAt(0).toUpperCase() + name.slice(1);
+      toast.textContent = "Opened " + label + " page.";
+      toast.style.display = "block";
+      if (toastTimer) { clearTimeout(toastTimer); }
+      toastTimer = setTimeout(function(){ toast.style.display = "none"; }, 1800);
+    }
+    if (window.scrollTo) { window.scrollTo(0,0); }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "api": {
+    "google_calendar_api_base_url": "https://www.googleapis.com/calendar/v3",
+    "google_calendar_oauth_token": "",
+    "twilio_account_sid": "",
+    "twilio_api_base_url": "https://api.twilio.com/2010-04-01",
+    "twilio_auth_token": "",
+    "twilio_from_number": ""
+  },
+  "app_name": "Garland Medication Reminder",
+  "carer_check_in_enabled": true,
+  "carer_check_in_sends_message": false,
+  "demo_only": true,
+  "gemini": {
+    "api_key": "",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "gemini-3.8-flash",
+    "pro_model": "gemini-3-pro"
+  },
+  "medicines": [
+    {
+      "id": "med1",
+      "name": "Morning tablet",
+      "note": "One tablet, with breakfast and water.",
+      "time": "8:00 am"
+    },
+    {
+      "id": "med2",
+      "name": "Lunch tablet",
+      "note": "One tablet, with lunch and water.",
+      "time": "12:30 pm"
+    },
+    {
+      "id": "med3",
+      "name": "Evening tablet",
+      "note": "One tablet, with dinner and water.",
+      "time": "6:00 pm"
+    },
+    {
+      "id": "med4",
+      "name": "Bedtime tablet",
+      "note": "One tablet, with water, before bed.",
+      "time": "9:00 pm"
+    }
+  ],
+  "not_a_medical_service": true,
+  "person_name": "Alex",
+  "saves_data": false,
+  "support_person": "My carer",
+  "version": "1.3.2",
+  "voice_on": true,
+  "voice_rate": 0.85
+}
