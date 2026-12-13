@@ -7,7 +7,7 @@
     "twilio_auth_token": "",
     "twilio_from_number": ""
   },
-  "app_name": "Garland Medication Reminder",
+  "app_name": "Xgo Medication Reminder",
   "carer_check_in_enabled": true,
   "carer_check_in_sends_message": false,
   "demo_only": true,
